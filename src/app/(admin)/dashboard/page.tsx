@@ -11,7 +11,6 @@ import {
   CardDescription,
   CardContent,
 } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Table,
@@ -21,7 +20,7 @@ import {
   TableBody,
   TableCell,
 } from "@/components/ui/table";
-import { Loader2, ArrowRight, Eye } from "lucide-react";
+import { Loader2, ArrowRight, Eye, Sparkles, Truck, HardHat, CalendarDays, CalendarCheck2, Clock3, type LucideIcon } from "lucide-react";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL!;
 
@@ -206,70 +205,94 @@ export default function AdminDashboardPage() {
     return !isNaN(time) && time >= Date.now() - 86400000 && b.status !== "cancelled";
   }).length;
 
+  const countPending = [...moving, ...cleaning, ...bygg].filter(
+    (b) => (b.status ?? "pending") === "pending"
+  ).length;
+
   if (loading) {
     return (
-      <Card>
+      <Card className="admin-card rounded-2xl shadow-none">
         <CardHeader>
           <CardTitle>Översikt</CardTitle>
           <CardDescription>Hämtar bokningar…</CardDescription>
         </CardHeader>
         <CardContent className="py-10 grid place-items-center">
-          <Loader2 className="size-6 animate-spin" />
+          <Loader2 className="size-6 animate-spin text-teal-700" />
         </CardContent>
       </Card>
     );
   }
 
   return (
-    <div className="space-y-8">
-      {/* Stats */}
-      <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-        <StatCard label="Totalt – Flytt" value={totalMoving} />
-        <StatCard label="Totalt – Städ" value={totalCleaning} />
-        <StatCard label="Totalt – Byggstäd" value={totalBygg} />
-        <StatCard label="Idag" value={countToday} /> {/* ⬅️ NEW */}
-        <StatCard label="Kommande" value={countUpcoming} />
+    <div className="space-y-6">
+      {/* Stats – 6 cards: today/upcoming/pending first, totals after */}
+      <section className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 xl:grid-cols-6" aria-label="Nyckeltal">
+        <StatCard label="Idag" value={countToday} hint="Jobb idag" icon={CalendarDays} highlight />
+        <StatCard label="Kommande" value={countUpcoming} hint="Från idag, ej avbokade" icon={CalendarCheck2} />
+        <StatCard label="Väntar" value={countPending} hint="Behöver bekräftas" icon={Clock3} />
+        <StatCard label="Flyttstäd totalt" value={totalCleaning} hint="Alla bokningar" icon={Sparkles} />
+        <StatCard label="Flytt totalt" value={totalMoving} hint="Alla bokningar" icon={Truck} />
+        <StatCard label="Byggstäd totalt" value={totalBygg} hint="Alla bokningar" icon={HardHat} />
       </section>
 
       {/* Quick links */}
-      <section className="grid gap-4 sm:grid-cols-3">
-        <QuickLink
-          title="Visa alla flyttbokningar"
-          onClick={() => router.push("/service/flytthjalp")}
-        />
-        <QuickLink
-          title="Visa alla flyttstäd-bokningar"
-          onClick={() => router.push("/service/flyttstad")}
-        />
-        <QuickLink
-          title="Visa alla byggstäd-bokningar"
-          onClick={() => router.push("/service/byggstad")}
-        />
+      <section className="grid gap-3 sm:grid-cols-3 sm:gap-4" aria-label="Snabbval">
+        <QuickLink title="Flyttstäd" hint="Visa alla flyttstäd-bokningar" icon={Sparkles} onClick={() => router.push("/service/flyttstad")} />
+        <QuickLink title="Flytt" hint="Visa alla flyttbokningar" icon={Truck} onClick={() => router.push("/service/flytthjalp")} />
+        <QuickLink title="Byggstäd" hint="Visa alla byggstäd-bokningar" icon={HardHat} onClick={() => router.push("/service/byggstad")} />
       </section>
 
       {/* Recent table */}
-      <Card>
-        <CardHeader className="flex items-center justify-between gap-2">
+      <Card className="admin-card rounded-2xl shadow-none">
+        <CardHeader className="flex flex-row items-center justify-between gap-2">
           <div>
             <CardTitle>Kommande bokningar</CardTitle>
             <CardDescription>Nästa 10 bokningar från idag, alla tjänster.</CardDescription>
           </div>
-          <Badge variant="secondary">{recent.length} st</Badge>
+          <span className="status-pill status-pill--neutral">{recent.length} st</span>
         </CardHeader>
 
         <CardContent>
           {error && (
-            <div className="mb-4 text-sm rounded-md border border-red-200 bg-red-50 px-3 py-2 text-red-700">
+            <div className="mb-4 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
               {error}
             </div>
           )}
 
           {recent.length === 0 ? (
-            <div className="text-muted-foreground">
-              Inga bokningar hittades.
+            <div className="empty-state">
+              <span className="grid size-12 place-items-center rounded-2xl bg-teal-100 text-teal-700">
+                <CalendarCheck2 className="size-6" />
+              </span>
+              <p className="font-medium text-[#0b2239]">Inga kommande bokningar</p>
+              <p className="max-w-sm text-sm">När en ny bokning kommer in från swediana.se visas den här, närmast i tid först.</p>
+              <Button variant="outline" size="sm" className="mt-1 rounded-xl" onClick={() => router.push("/service/flyttstad")}>
+                Visa flyttstäd-bokningar
+              </Button>
             </div>
           ) : (
-            <div className="overflow-x-auto rounded-xl border rounded-xl border">
+            <>
+            {/* Mobile cards */}
+            <div className="space-y-3 sm:hidden">
+              {recent.map((b) => {
+                const serviceLabel = b.service === "moving" ? "Flytt" : b.service === "cleaning" ? "Flyttstäd" : "Byggstäd";
+                const viewHref = b.service === "moving" ? `/service/flytthjalp/${b._id}` : b.service === "cleaning" ? `/service/flyttstad/${b._id}` : `/service/byggstad/${b._id}`;
+                return (
+                  <div key={`m-${b.service}-${b._id}`} className="admin-card p-4">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-semibold text-[#0b2239]">#{b.bookingNumber ?? b._id.slice(-6).toUpperCase()}</span>
+                      <StatusBadge status={b.status} />
+                    </div>
+                    <p className="mt-1 text-sm font-medium">{b.name || "—"}</p>
+                    <p className="text-sm text-muted-foreground">{serviceLabel} · {formatDateOnly(b.date)}</p>
+                    <Button variant="outline" size="sm" className="mt-3 w-full rounded-xl" onClick={() => router.push(viewHref)}>
+                      <Eye className="mr-1.5 size-4" /> Visa bokning
+                    </Button>
+                  </div>
+                );
+              })}
+            </div>
+            <div className="hidden overflow-x-auto rounded-2xl border border-[#d9e6e5] sm:block">
               <Table>
                 <TableHeader>
                   <TableRow>
@@ -307,8 +330,8 @@ export default function AdminDashboardPage() {
 
                     return (
                       <TableRow key={`${b.service}-${id}`}>
-                        <TableCell className="font-medium">#{number}</TableCell>
-                        <TableCell>{serviceLabel}</TableCell>
+                        <TableCell className="font-semibold text-[#0b2239]">#{number}</TableCell>
+                        <TableCell><span className="status-pill status-pill--neutral">{serviceLabel}</span></TableCell>
                         <TableCell>{name}</TableCell>
                         <TableCell>{dateLabel}</TableCell>
                         <TableCell>
@@ -330,6 +353,7 @@ export default function AdminDashboardPage() {
                           <Button
                             variant="outline"
                             size="sm"
+                            className="rounded-xl"
                             onClick={() => router.push(viewHref)}
                           >
                             <Eye className="mr-1.5 size-4" />
@@ -342,6 +366,7 @@ export default function AdminDashboardPage() {
                 </TableBody>
               </Table>
             </div>
+            </>
           )}
         </CardContent>
       </Card>
@@ -351,42 +376,72 @@ export default function AdminDashboardPage() {
 
 /* ---------- Small UI helpers ---------- */
 
-function StatCard({ label, value }: { label: string; value: number | string }) {
+function StatCard({
+  label,
+  value,
+  hint,
+  icon: Icon,
+  highlight,
+}: {
+  label: string;
+  value: number | string;
+  hint: string;
+  icon: LucideIcon;
+  highlight?: boolean;
+}) {
   return (
-    <Card className="rounded-xl">
-      <CardHeader className="pb-2">
-        <CardDescription>{label}</CardDescription>
-        <CardTitle className="text-3xl">{value}</CardTitle>
-      </CardHeader>
-    </Card>
+    <div className={`admin-card admin-card-hover p-4 sm:p-5 ${highlight ? "border-teal-300 bg-teal-50/60" : ""}`}>
+      <div className="flex items-start justify-between gap-2">
+        <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{label}</p>
+        <span className={`grid size-8 shrink-0 place-items-center rounded-xl ${highlight ? "bg-teal-600 text-white" : "bg-teal-50 text-teal-700"}`}>
+          <Icon className="size-4" />
+        </span>
+      </div>
+      <p className="mt-1 text-3xl font-semibold tabular-nums text-[#0b2239]">{value}</p>
+      <p className="mt-0.5 text-xs text-muted-foreground">{hint}</p>
+    </div>
   );
 }
 
-function QuickLink({ title, onClick }: { title: string; onClick: () => void }) {
+function QuickLink({
+  title,
+  hint,
+  icon: Icon,
+  onClick,
+}: {
+  title: string;
+  hint: string;
+  icon: LucideIcon;
+  onClick: () => void;
+}) {
   return (
-    <Card className="rounded-xl">
-      <CardHeader className="flex flex-row items-center justify-between">
-        <div>
-          <CardTitle className="text-base">{title}</CardTitle>
-          <CardDescription>Gå till sidan</CardDescription>
-        </div>
-        <Button variant="outline" onClick={onClick}>
-          Öppna <ArrowRight className="ml-2 h-4 w-4" />
-        </Button>
-      </CardHeader>
-    </Card>
+    <button
+      type="button"
+      onClick={onClick}
+      className="admin-card admin-card-hover group flex items-center gap-3 p-4 text-left sm:p-5"
+    >
+      <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-[#0b2239] text-teal-300">
+        <Icon className="size-5" />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block font-semibold text-[#0b2239]">{title}</span>
+        <span className="block truncate text-xs text-muted-foreground">{hint}</span>
+      </span>
+      <ArrowRight className="size-4 shrink-0 text-teal-700 transition-transform group-hover:translate-x-0.5" />
+    </button>
   );
 }
 
 function StatusBadge({ status }: { status?: Status }) {
-  if (!status) return <Badge variant="secondary">okänd</Badge>;
-  const variant =
+  const label =
+    status === "confirmed" ? "Bekräftad" : status === "cancelled" ? "Avbokad" : "Väntar";
+  const tone =
     status === "confirmed"
-      ? "default"
+      ? "status-pill--confirmed"
       : status === "cancelled"
-      ? "destructive"
-      : "secondary";
-  return <Badge variant={variant}>{status}</Badge>;
+      ? "status-pill--cancelled"
+      : "status-pill--pending";
+  return <span className={`status-pill ${tone}`}>{label}</span>;
 }
 
 /* ---------- Date helpers ---------- */
