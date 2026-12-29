@@ -184,6 +184,7 @@ export default function MovingDetailPage({
   const [loading, setLoading] = useState(true);
   const [acting, setActing] = useState<"send" | "delete" | null>(null);
   const [error, setError] = useState<string>("");
+  const [success, setSuccess] = useState<string>("");
 
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -361,6 +362,7 @@ export default function MovingDetailPage({
     if (!booking) return;
     setActing("send");
     setError("");
+    setSuccess("");
     try {
       const token = authStorage.getToken?.();
       const res = await fetch(
@@ -373,12 +375,13 @@ export default function MovingDetailPage({
           },
         }
       );
-      if (!res.ok) {
-        const t = await res.text().catch(() => "");
-        throw new Error(t || "Send confirmation failed");
-      }
-    } catch {
-      setError("Kunde inte skicka bekräftelsen.");
+      const data = await res.json().catch(() => null);
+      if (!res.ok) throw new Error(data?.message || `HTTP ${res.status}`);
+      setSuccess("✅ Bekräftelsen är skickad.");
+    } catch (e) {
+      setError(
+        `Kunde inte skicka bekräftelsen: ${e instanceof Error ? e.message : "okänt fel"}`,
+      );
     } finally {
       setActing(null);
     }
@@ -497,6 +500,11 @@ export default function MovingDetailPage({
         {error && (
           <div className="text-sm rounded-md border border-red-200 bg-red-50 px-3 py-2 text-red-700">
             {error}
+          </div>
+        )}
+        {success && (
+          <div className="text-sm rounded-md border border-green-200 bg-green-50 px-3 py-2 text-green-700">
+            {success}
           </div>
         )}
 
