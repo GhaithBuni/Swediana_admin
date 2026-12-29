@@ -174,7 +174,7 @@ export default function LockedDatesPage() {
 
   if (loading) {
     return (
-      <Card>
+      <Card className="admin-card rounded-2xl shadow-none">
         <CardHeader>
           <CardTitle>Kalender Flyttstäd – låsta datum</CardTitle>
           <CardDescription>Hämtar…</CardDescription>
@@ -187,7 +187,7 @@ export default function LockedDatesPage() {
   }
 
   return (
-    <Card>
+    <Card className="admin-card rounded-2xl shadow-none">
       <CardHeader className="flex items-center justify-between gap-2">
         <div>
           <CardTitle>Kalender Flyttstäd – låsta datum</CardTitle>
@@ -206,7 +206,7 @@ export default function LockedDatesPage() {
         )}
 
         {/* Add section */}
-        <div className="rounded-xl border p-3 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+        <div className="admin-card flex flex-col gap-3 p-4 md:flex-row md:items-center md:justify-between">
           <div className="flex items-center gap-2">
             <Popover open={pickerOpen} onOpenChange={setPickerOpen}>
               <PopoverTrigger asChild>
@@ -252,11 +252,12 @@ export default function LockedDatesPage() {
 
         {/* List */}
         {rows.length === 0 ? (
-          <div className="text-muted-foreground">
-            Inga låsta datum hittades.
+          <div className="empty-state">
+            <p className="font-medium text-[#0b2239]">Inga låsta datum</p>
+            <p className="text-sm">Alla datum är öppna för bokning just nu.</p>
           </div>
         ) : (
-          <div className="overflow-x-auto rounded-xl border">
+          <div className="overflow-x-auto rounded-2xl border border-[#d9e6e5]">
             <Table>
               <TableHeader>
                 <TableRow>
