@@ -176,7 +176,7 @@ export default function LockedDatesPage() {
     return (
       <Card>
         <CardHeader>
-          <CardTitle>Låsta datum</CardTitle>
+          <CardTitle>Kalender Flyttstäd – låsta datum</CardTitle>
           <CardDescription>Hämtar…</CardDescription>
         </CardHeader>
         <CardContent className="py-10 grid place-items-center">
@@ -190,7 +190,7 @@ export default function LockedDatesPage() {
     <Card>
       <CardHeader className="flex items-center justify-between gap-2">
         <div>
-          <CardTitle>Låsta datum</CardTitle>
+          <CardTitle>Kalender Flyttstäd – låsta datum</CardTitle>
           <CardDescription>
             Visa, lägg till och ta bort låsta dagar för bokning.
           </CardDescription>
