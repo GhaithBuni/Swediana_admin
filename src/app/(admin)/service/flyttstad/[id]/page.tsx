@@ -359,6 +359,8 @@ export default function CleaningDetailPage({
       const data = await res.json().catch(() => null);
       if (!res.ok) throw new Error(data?.message || `HTTP ${res.status}`);
       setSuccess("✅ Bekräftelsen är skickad.");
+      // Status flips Väntar -> Bekräftad automatically once confirmation is sent
+      setBooking((prev) => prev ? { ...prev, status: (data?.status ?? (prev.status === "cancelled" ? "cancelled" : "confirmed")) as typeof prev.status } : prev);
     } catch (e) {
       setError(
         `Kunde inte skicka bekräftelsen: ${e instanceof Error ? e.message : "okänt fel"}`,
@@ -441,7 +443,7 @@ export default function CleaningDetailPage({
                   : "secondary"
             }
           >
-            {booking.status}
+            {booking.status === "confirmed" ? "Bekräftad" : booking.status === "cancelled" ? "Avbokad" : "Väntar"}
           </Badge>
 
           {!editing ? (
