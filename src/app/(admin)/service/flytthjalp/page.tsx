@@ -175,17 +175,18 @@ export default function MovingPage() {
     setActingId(id);
     try {
       const token = authStorage.getToken?.();
-      const res = await fetch(`${API_URL}/moving/send-confirmation//${id}`, {
+      const res = await fetch(`${API_URL}/moving/send-confirmation/${id}`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
           ...(token ? { Authorization: `Bearer ${token}` } : {}),
         },
       });
-      if (!res.ok) throw new Error(await res.text());
-      // optionally toast success
-    } catch {
-      setError("Kunde inte skicka bekräftelsen.");
+      const data = await res.json().catch(() => null);
+      if (!res.ok) throw new Error(data?.message || `HTTP ${res.status}`);
+      setError("✅ Bekräftelsen är skickad.");
+    } catch (e) {
+      setError(`Kunde inte skicka bekräftelsen: ${e instanceof Error ? e.message : "okänt fel"}`);
     } finally {
       setActingId(null);
     }
