@@ -23,8 +23,8 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 export default function LoginForm() {
   const router = useRouter();
 
-  const [username, setUsername] = useState("");
-  const [password, setPassword] = useState("");
+  const [username, setAnvändarnamn] = useState("");
+  const [password, setLösenord] = useState("");
   const [showPwd, setShowPwd] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -57,8 +57,8 @@ export default function LoginForm() {
         <div className="inline-flex size-10 items-center justify-center rounded-xl bg-primary/10">
           <Lock className="size-5" />
         </div>
-        <CardTitle>Admin login</CardTitle>
-        <CardDescription>Sign in to view your dashboard.</CardDescription>
+        <CardTitle>Logga in – Swediana admin</CardTitle>
+        <CardDescription>Logga in för att se översikten.</CardDescription>
       </CardHeader>
 
       <CardContent>
@@ -70,27 +70,27 @@ export default function LoginForm() {
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="username">Username</Label>
+            <Label htmlFor="username">Användarnamn</Label>
             <Input
               id="username"
               placeholder="admin"
               autoComplete="username"
               value={username}
-              onChange={(e) => setUsername(e.target.value)}
+              onChange={(e) => setAnvändarnamn(e.target.value)}
               disabled={loading}
               required
             />
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="password">Password</Label>
+            <Label htmlFor="password">Lösenord</Label>
             <div className="relative">
               <Input
                 id="password"
                 type={showPwd ? "text" : "password"}
                 autoComplete="current-password"
                 value={password}
-                onChange={(e) => setPassword(e.target.value)}
+                onChange={(e) => setLösenord(e.target.value)}
                 disabled={loading}
                 required
                 className="pr-10"
@@ -114,10 +114,10 @@ export default function LoginForm() {
           <Button type="submit" className="w-full" disabled={loading}>
             {loading ? (
               <>
-                <Loader2 className="mr-2 size-4 animate-spin" /> Signing in…
+                <Loader2 className="mr-2 size-4 animate-spin" /> Loggar in…
               </>
             ) : (
-              "Sign in"
+              "Logga in"
             )}
           </Button>
         </form>
