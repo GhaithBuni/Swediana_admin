@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { api } from "@/app/lib/api";
 import {
   Table,
@@ -19,7 +19,6 @@ import {
 } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
 import { Loader2, Phone, RefreshCw, Trash2 } from "lucide-react";
 import { authStorage } from "@/app/lib/auth";
 
@@ -51,6 +50,18 @@ const PhoneTjänstPage = () => {
   const [error, setError] = useState<string | null>(null);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const confirmTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const resetConfirm = () => {
+    if (confirmTimer.current) clearTimeout(confirmTimer.current);
+    confirmTimer.current = null;
+    setConfirmDeleteId(null);
+  };
+
+  useEffect(() => () => {
+    if (confirmTimer.current) clearTimeout(confirmTimer.current);
+  }, []);
   const [serviceFilter, setTjänstFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState("all");
 
@@ -126,14 +137,23 @@ const PhoneTjänstPage = () => {
     }
   };
 
+  const handleDeleteClick = (id: string) => {
+    if (confirmDeleteId !== id) {
+      // Första klicket: visa "Bekräfta?" och återställ efter 4 sekunder
+      // eller direkt om ett annat nummer klickas.
+      if (confirmTimer.current) clearTimeout(confirmTimer.current);
+      setConfirmDeleteId(id);
+      confirmTimer.current = setTimeout(() => setConfirmDeleteId(null), 4000);
+      return;
+    }
+    resetConfirm();
+    void deletePhone(id);
+  };
+
   const deletePhone = async (id: string) => {
     const token = authStorage.getToken();
     if (!token) {
       setError("No authentication token found. Please login.");
-      return;
-    }
-
-    if (!confirm("Are you sure you want to delete this phone record?")) {
       return;
     }
 
@@ -152,13 +172,13 @@ const PhoneTjänstPage = () => {
       );
 
       if (!response.ok) {
-        throw new Error("Failed to delete phone record");
+        throw new Error("Kunde inte ta bort telefonnumret.");
       }
 
       // Remove from local state
       setPhones((prev) => prev.filter((phone) => phone._id !== id));
     } catch (err: any) {
-      setError(err.message || "Failed to delete phone record");
+      setError(err.message || "Kunde inte ta bort telefonnumret.");
     } finally {
       setDeletingId(null);
     }
@@ -166,11 +186,13 @@ const PhoneTjänstPage = () => {
 
   const getStatusBadge = (status: string) => {
     const statusOption = STATUS_OPTIONS.find((opt) => opt.value === status);
-    return (
-      <Badge className={`${statusOption?.color || "bg-gray-500"} text-white`}>
-        {statusOption?.label || status}
-      </Badge>
-    );
+    const tone =
+      status === "Har Ringt"
+        ? "status-pill--confirmed"
+        : status === "Ska ringa upp"
+        ? "status-pill--pending"
+        : "status-pill--neutral";
+    return <span className={`status-pill ${tone}`}>{statusOption?.label || status}</span>;
   };
 
   const formatDatum = (dateString: string) => {
@@ -292,14 +314,15 @@ const PhoneTjänstPage = () => {
       </div>
 
       {/* Table */}
-      <div className="border rounded-lg overflow-hidden">
+      <div className="overflow-hidden rounded-2xl border border-[#d9e6e5] bg-white">
         {isLaddar ? (
           <div className="flex items-center justify-center py-12">
             <Loader2 className="w-8 h-8 animate-spin text-primary" />
           </div>
         ) : filteredPhones.length === 0 ? (
-          <div className="text-center py-12 text-muted-foreground">
-            Inga telefonnummer hittades
+          <div className="empty-state m-4">
+            <p className="font-medium text-[#0b2239]">Inga telefonnummer hittades</p>
+            <p className="text-sm">Nya uppringningsförfrågningar visas här.</p>
           </div>
         ) : (
           <Table>
@@ -308,7 +331,7 @@ const PhoneTjänstPage = () => {
                 <TableHead>Telefonnummer</TableHead>
                 <TableHead>Tjänst</TableHead>
                 <TableHead>Status</TableHead>
-                <TableHead>Created At</TableHead>
+                <TableHead>Skapad</TableHead>
                 <TableHead>Åtgärder</TableHead>
               </TableRow>
             </TableHeader>
@@ -317,9 +340,7 @@ const PhoneTjänstPage = () => {
                 <TableRow key={phone._id}>
                   <TableCell className="font-medium">{phone.phone}</TableCell>
                   <TableCell>
-                    <Badge variant="outline" className="capitalize">
-                      {phone.service}
-                    </Badge>
+                    <span className="status-pill status-pill--neutral capitalize">{phone.service}</span>
                   </TableCell>
                   <TableCell>{getStatusBadge(phone.status)}</TableCell>
                   <TableCell className="text-sm text-muted-foreground">
@@ -359,14 +380,34 @@ const PhoneTjänstPage = () => {
                       </Select>
                       <Button
                         variant="destructive"
-                        size="icon"
-                        onClick={() => deletePhone(phone._id)}
+                        size={confirmDeleteId === phone._id ? "sm" : "icon"}
+                        onClick={() => handleDeleteClick(phone._id)}
+                        onBlur={() => {
+                          if (confirmDeleteId === phone._id) resetConfirm();
+                        }}
                         disabled={
                           deletingId === phone._id || updatingId === phone._id
+                        }
+                        aria-label={
+                          confirmDeleteId === phone._id
+                            ? "Bekräfta borttagning"
+                            : "Ta bort telefonnummer"
+                        }
+                        title={
+                          confirmDeleteId === phone._id
+                            ? "Klicka igen för att ta bort"
+                            : "Ta bort"
+                        }
+                        className={
+                          confirmDeleteId === phone._id
+                            ? "bg-red-600 hover:bg-red-700 text-white whitespace-nowrap"
+                            : undefined
                         }
                       >
                         {deletingId === phone._id ? (
                           <Loader2 className="w-4 h-4 animate-spin" />
+                        ) : confirmDeleteId === phone._id ? (
+                          "Bekräfta?"
                         ) : (
                           <Trash2 className="w-4 h-4" />
                         )}
