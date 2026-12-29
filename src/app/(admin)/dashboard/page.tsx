@@ -187,8 +187,7 @@ export default function AdminDashboardPage() {
       return Number.isFinite(t) ? t : 0;
     };
 
-    merged.sort((a, b) => ts(b.createdAt) - ts(a.createdAt)); // newest first
-    return merged.slice(0, 10);
+    return merged.filter((b) => b.date && ts(b.date) >= Date.now() - 86400000 && b.status !== "cancelled").sort((a, b) => ts(a.date) - ts(b.date)).slice(0, 10);
   }, [moving, cleaning, bygg]);
 
   // Stats
@@ -204,7 +203,7 @@ export default function AdminDashboardPage() {
   const countUpcoming = [...moving, ...cleaning, ...bygg].filter((b) => {
     if (!b.date) return false;
     const time = new Date(b.date).getTime();
-    return !isNaN(time) && time > Date.now();
+    return !isNaN(time) && time >= Date.now() - 86400000 && b.status !== "cancelled";
   }).length;
 
   if (loading) {
@@ -252,8 +251,8 @@ export default function AdminDashboardPage() {
       <Card>
         <CardHeader className="flex items-center justify-between gap-2">
           <div>
-            <CardTitle>Senaste bokningar</CardTitle>
-            <CardDescription>De senaste 10 oavsett tjänst.</CardDescription>
+            <CardTitle>Kommande bokningar</CardTitle>
+            <CardDescription>Nästa 10 bokningar från idag, alla tjänster.</CardDescription>
           </div>
           <Badge variant="secondary">{recent.length} st</Badge>
         </CardHeader>
@@ -270,7 +269,7 @@ export default function AdminDashboardPage() {
               Inga bokningar hittades.
             </div>
           ) : (
-            <div className="overflow-x-auto rounded-xl border">
+            <div className="overflow-x-auto rounded-xl border rounded-xl border">
               <Table>
                 <TableHeader>
                   <TableRow>
