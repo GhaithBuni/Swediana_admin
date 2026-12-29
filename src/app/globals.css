@@ -3,6 +3,13 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/*
+ * Swediana admin – staging2 redesign (2026-12-29)
+ * Matches swediana.se: teal primary, deep navy, clean light surfaces.
+ * One accent (teal) used sparingly; navy is the shell, not a second accent.
+ * Patterns: 240–280px sidebar shell, stat cards, table-first CRUD,
+ * status pills, empty states, 14px base, tabular numbers, radius 12–16px.
+ */
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -44,72 +51,72 @@
 }
 
 :root {
-  --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  --radius: 0.875rem; /* 14px; cards land at 12–16px */
+  --background: #f4f8f8;
+  --foreground: #0b2239;
+  --card: #ffffff;
+  --card-foreground: #0b2239;
+  --popover: #ffffff;
+  --popover-foreground: #0b2239;
+  --primary: #0f766e;
+  --primary-foreground: #ffffff;
+  --secondary: #e6f2f1;
+  --secondary-foreground: #0b3b38;
+  --muted: #eef4f4;
+  --muted-foreground: #5b7280;
+  --accent: #e0f2f1;
+  --accent-foreground: #0b3b38;
+  --destructive: #dc2626;
+  --border: #d9e6e5;
+  --input: #cbdeda;
+  --ring: #14b8a6;
+  --chart-1: #0f766e;
+  --chart-2: #14b8a6;
+  --chart-3: #0b2239;
+  --chart-4: #f59e0b;
+  --chart-5: #64748b;
+  --sidebar: #0b2239;
+  --sidebar-foreground: #dbeafe;
+  --sidebar-primary: #14b8a6;
+  --sidebar-primary-foreground: #04211d;
+  --sidebar-accent: #12314f;
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: #1c3d5c;
+  --sidebar-ring: #14b8a6;
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.488 0.243 264.376);
-  --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.627 0.265 303.9);
-  --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --background: #071826;
+  --foreground: #e6f2f1;
+  --card: #0b2239;
+  --card-foreground: #e6f2f1;
+  --popover: #0b2239;
+  --popover-foreground: #e6f2f1;
+  --primary: #2dd4bf;
+  --primary-foreground: #04211d;
+  --secondary: #12314f;
+  --secondary-foreground: #e6f2f1;
+  --muted: #12314f;
+  --muted-foreground: #9db8c4;
+  --accent: #123a3a;
+  --accent-foreground: #e6f2f1;
+  --destructive: #f87171;
+  --border: #1c3d5c;
+  --input: #1c3d5c;
+  --ring: #2dd4bf;
+  --chart-1: #2dd4bf;
+  --chart-2: #14b8a6;
+  --chart-3: #93c5fd;
+  --chart-4: #fbbf24;
+  --chart-5: #94a3b8;
+  --sidebar: #071826;
+  --sidebar-foreground: #dbeafe;
+  --sidebar-primary: #2dd4bf;
+  --sidebar-primary-foreground: #04211d;
+  --sidebar-accent: #12314f;
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: #1c3d5c;
+  --sidebar-ring: #2dd4bf;
 }
 
 @layer base {
@@ -118,5 +125,116 @@
   }
   body {
     @apply bg-background text-foreground;
+    font-size: 14px;
+    line-height: 1.5;
+    font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
+  }
+  /* Numbers in tables/stats line up (Stripe/Linear pattern). */
+  table,
+  [data-slot="card-title"] {
+    font-variant-numeric: tabular-nums;
+  }
+  /* Calm table header on every CRUD page, incl. pages not in staging2. */
+  thead th {
+    background: #f0f7f7;
+    color: #33566b;
+    font-size: 12px;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+  }
+  tbody tr {
+    transition: background-color 120ms ease;
+  }
+  tbody tr:hover {
+    background: #f7fbfb;
+  }
+}
+
+@layer components {
+  /* Shared surface: white card, hairline teal-grey border, soft shadow. */
+  .admin-card {
+    background: #fff;
+    border: 1px solid #d9e6e5;
+    border-radius: 16px;
+    box-shadow: 0 1px 2px rgb(11 34 57 / 0.05);
+  }
+  .admin-card-hover {
+    transition: border-color 140ms ease, box-shadow 140ms ease, transform 140ms ease;
+  }
+  .admin-card-hover:hover {
+    border-color: #99d5cf;
+    box-shadow: 0 8px 24px rgb(15 118 110 / 0.10);
+  }
+
+  /* Status pills – dot + label, never colour alone. */
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    width: fit-content;
+    white-space: nowrap;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    padding: 2px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.5;
+  }
+  .status-pill::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    background: currentColor;
+    flex: none;
+  }
+  .status-pill--confirmed {
+    background: #ccfbf1;
+    border-color: #99f6e4;
+    color: #115e59;
+  }
+  .status-pill--pending {
+    background: #fef3c7;
+    border-color: #fde68a;
+    color: #92400e;
+  }
+  .status-pill--cancelled {
+    background: #fee2e2;
+    border-color: #fecaca;
+    color: #991b1b;
+  }
+  .status-pill--neutral {
+    background: #eef4f4;
+    border-color: #d9e6e5;
+    color: #33566b;
+  }
+
+  /* Empty state: icon chip, one line of Swedish, one next action. */
+  .empty-state {
+    display: grid;
+    place-items: center;
+    gap: 8px;
+    padding: 40px 20px;
+    text-align: center;
+    border: 1px dashed #b9d6d3;
+    border-radius: 16px;
+    background: #f8fcfc;
+    color: #5b7280;
+  }
+
+  /* Toolbar inputs on list pages (search / filter / sort). */
+  .admin-input {
+    height: 40px;
+    border-radius: 12px;
+    border: 1px solid #cbdeda;
+    background: #fff;
+    padding: 0 12px;
+    font-size: 14px;
+    color: #0b2239;
+  }
+  .admin-input:focus-visible {
+    outline: 2px solid #14b8a6;
+    outline-offset: 1px;
   }
 }
