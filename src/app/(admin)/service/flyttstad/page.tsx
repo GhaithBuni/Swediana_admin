@@ -56,6 +56,9 @@ export default function CleaningPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string>("");
   const [actingId, setActingId] = useState<string | null>(null);
+  const [query, setQuery] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [sort, setSort] = useState("upcoming");
 
   useEffect(() => {
     (async () => {
@@ -123,6 +126,17 @@ export default function CleaningPage() {
 
   const displayName = (b: CleaningBooking) =>
     b.name ?? b.customerName ?? b.customer ?? "—";
+  const visible = bookings
+    .filter((b) => statusFilter === "all" || (b.status ?? "pending") === statusFilter)
+    .filter((b) => !query || `${displayNumber(b)} ${displayName(b)}`.toLowerCase().includes(query.toLowerCase()))
+    .sort((a, b) => {
+      const da = a.date ? +new Date(a.date) : 0, db = b.date ? +new Date(b.date) : 0;
+      if (sort === "newest") return db - da;
+      const now = Date.now();
+      const fa = da >= now ? da : Number.MAX_SAFE_INTEGER - (now - da);
+      const fb = db >= now ? db : Number.MAX_SAFE_INTEGER - (now - db);
+      return fa - fb;
+    });
 
   function StatusBadge({ status }: { status?: CleaningBooking["status"] }) {
     if (!status) return <span>—</span>;
@@ -132,7 +146,8 @@ export default function CleaningPage() {
         : status === "cancelled"
         ? "destructive"
         : "secondary";
-    return <Badge variant={variant}>{status}</Badge>;
+    const label = status === "confirmed" ? "Bekräftad" : status === "cancelled" ? "Avbokad" : "Väntar";
+    return <Badge variant={variant}>{label}</Badge>;
   }
 
   async function onDelete(id: string) {
@@ -202,16 +217,39 @@ export default function CleaningPage() {
       </CardHeader>
 
       <CardContent>
+        <div className="mb-4 flex flex-col gap-2 sm:flex-row">
+          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Sök namn eller bokningsnr…" className="h-10 flex-1 rounded-md border px-3 text-sm" />
+          <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="h-10 rounded-md border px-2 text-sm">
+            <option value="all">Alla statusar</option><option value="pending">Väntar</option><option value="confirmed">Bekräftad</option><option value="cancelled">Avbokad</option>
+          </select>
+          <select value={sort} onChange={(e) => setSort(e.target.value)} className="h-10 rounded-md border px-2 text-sm">
+            <option value="upcoming">Kommande först</option><option value="newest">Nyast först</option>
+          </select>
+        </div>
         {error && (
           <div className="mb-4 text-sm rounded-md border border-red-200 bg-red-50 px-3 py-2 text-red-700">
             {error}
           </div>
         )}
 
-        {bookings.length === 0 ? (
-          <div className="text-muted-foreground">Inga bokningar hittades.</div>
+        {visible.length === 0 ? (
+          <div className="text-muted-foreground">Inga bokningar matchar.</div>
         ) : (
-          <div className="overflow-x-auto rounded-xl border">
+                    <>
+          <div className="space-y-3 sm:hidden">
+            {visible.map((b) => (
+              <div key={b._id} className="rounded-xl border p-3">
+                <div className="flex items-center justify-between gap-2"><span className="font-medium">#{displayNumber(b)}</span><StatusBadge status={b.status} /></div>
+                <div className="mt-1 text-sm">{displayName(b)}</div>
+                <div className="text-sm text-muted-foreground">{formatWhen(b)}</div>
+                <div className="mt-3 flex gap-2">
+                  <Button variant="outline" size="sm" className="flex-1" onClick={() => onViewDetails(b._id)}>Visa</Button>
+                  <Button variant="secondary" size="sm" className="flex-1" onClick={() => onSendConfirmation(b._id)} disabled={actingId === b._id}>Bekräftelse</Button>
+                </div>
+              </div>
+            ))}
+          </div>
+<div className="hidden overflow-x-auto rounded-xl border sm:block">
             <Table>
               <TableHeader>
                 <TableRow>
@@ -219,12 +257,12 @@ export default function CleaningPage() {
                   <TableHead>Namn</TableHead>
                   <TableHead>Datum</TableHead>
                   <TableHead>Status</TableHead>
-                  <TableHead className="text-right">Åtgärder</TableHead>
+                  <TableHead className="sticky right-0 bg-background text-right">Åtgärder</TableHead>
                 </TableRow>
               </TableHeader>
 
               <TableBody>
-                {bookings.map((b) => {
+                {visible.map((b) => {
                   const id = b._id;
                   const disabled = actingId === id;
 
@@ -239,7 +277,7 @@ export default function CleaningPage() {
                         <StatusBadge status={b.status} />
                       </TableCell>
 
-                      <TableCell className="text-right space-x-2">
+                      <TableCell className="sticky right-0 bg-background text-right space-x-2 whitespace-nowrap">
                         <Button
                           variant="outline"
                           size="sm"
@@ -303,6 +341,7 @@ export default function CleaningPage() {
               </TableBody>
             </Table>
           </div>
+          </>
         )}
       </CardContent>
     </Card>
