@@ -1,10 +1,12 @@
 "use client";
 
+// Swediana admin login – staging2 brand (navy/teal, matching swediana.se).
+// Auth logic/API unchanged from staging1; only presentation + Swedish copy.
 import { useState } from "react";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { Loader2, Lock, Eye, EyeOff } from "lucide-react";
+import { Loader2, Eye, EyeOff, ShieldCheck } from "lucide-react";
 import { authStorage } from "@/app/lib/auth";
-// If you already have this, keep your path:
 import { api } from "@/app/lib/api"; // api.login(username, password) -> fetch Response
 
 import {
@@ -42,28 +44,41 @@ export default function LoginForm() {
         authStorage.setToken(data.token);
         router.push("/dashboard");
       } else {
-        setError(data.message || data);
+        setError(
+          (typeof data?.message === "string" && data.message) ||
+            "Fel användarnamn eller lösenord. Försök igen."
+        );
       }
-    } catch (err) {
-      setError("Failed to connect to server");
+    } catch {
+      setError("Kunde inte ansluta till servern. Försök igen om en stund.");
     } finally {
       setLoading(false);
     }
   }
 
   return (
-    <Card className="w-full max-w-sm shadow-lg">
-      <CardHeader className="space-y-2">
-        <div className="inline-flex size-10 items-center justify-center rounded-xl bg-primary/10">
-          <Lock className="size-5" />
+    <Card className="admin-card w-full max-w-sm overflow-hidden rounded-3xl p-0 shadow-lg shadow-teal-900/10">
+      <CardHeader className="space-y-3 bg-[#0b2239] px-6 py-7 text-white">
+        <div className="flex items-center gap-3">
+          <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-white">
+            <Image src="/logo.svg" width={28} height={28} alt="Swediana" className="rounded" priority />
+          </span>
+          <span className="leading-tight">
+            <span className="block text-lg font-semibold tracking-tight">Swediana</span>
+            <span className="block text-xs text-teal-200/90">Admin · Uppsala</span>
+          </span>
         </div>
-        <CardTitle>Logga in – Swediana admin</CardTitle>
-        <CardDescription>Logga in för att se översikten.</CardDescription>
+        <div>
+          <CardTitle className="text-xl text-white">Logga in</CardTitle>
+          <CardDescription className="text-blue-100/80">
+            Logga in för att se bokningar och förfrågningar.
+          </CardDescription>
+        </div>
       </CardHeader>
 
-      <CardContent>
+      <CardContent className="px-6 pt-6">
         {error && (
-          <Alert variant="destructive" className="mb-4">
+          <Alert variant="destructive" className="mb-4 rounded-xl">
             <AlertDescription>{error}</AlertDescription>
           </Alert>
         )}
@@ -79,6 +94,7 @@ export default function LoginForm() {
               onChange={(e) => setAnvändarnamn(e.target.value)}
               disabled={loading}
               required
+              className="h-11 rounded-xl"
             />
           </div>
 
@@ -93,25 +109,25 @@ export default function LoginForm() {
                 onChange={(e) => setLösenord(e.target.value)}
                 disabled={loading}
                 required
-                className="pr-10"
+                className="h-11 rounded-xl pr-10"
               />
               <button
                 type="button"
-                aria-label={showPwd ? "Hide password" : "Show password"}
+                aria-label={showPwd ? "Dölj lösenord" : "Visa lösenord"}
                 onClick={() => setShowPwd((s) => !s)}
-                className="absolute inset-y-0 right-2 inline-flex items-center"
+                className="absolute inset-y-0 right-2 inline-flex items-center text-muted-foreground hover:text-foreground"
                 disabled={loading}
               >
-                {showPwd ? (
-                  <EyeOff className="size-4" />
-                ) : (
-                  <Eye className="size-4" />
-                )}
+                {showPwd ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
               </button>
             </div>
           </div>
 
-          <Button type="submit" className="w-full" disabled={loading}>
+          <Button
+            type="submit"
+            className="h-11 w-full rounded-xl bg-teal-700 text-white hover:bg-teal-600"
+            disabled={loading}
+          >
             {loading ? (
               <>
                 <Loader2 className="mr-2 size-4 animate-spin" /> Loggar in…
@@ -123,9 +139,11 @@ export default function LoginForm() {
         </form>
       </CardContent>
 
-      <CardFooter>
-        <p className="text-xs text-muted-foreground">
-          Trouble logging in? Check your username & password or try again later.
+      <CardFooter className="px-6 pb-6">
+        <p className="flex items-start gap-1.5 text-xs text-muted-foreground">
+          <ShieldCheck className="mt-0.5 size-3.5 shrink-0 text-teal-700" />
+          Endast för Swedianas personal. Problem med inloggningen? Kontrollera
+          användarnamn och lösenord, eller försök igen senare.
         </p>
       </CardFooter>
     </Card>
