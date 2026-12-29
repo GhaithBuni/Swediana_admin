@@ -74,6 +74,7 @@ export default function MovingPage() {
   const [bookings, setBookings] = useState<MovingBooking[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string>("");
+  const [success, setSuccess] = useState<string>("");
   const [actingId, setActingId] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
@@ -184,9 +185,9 @@ export default function MovingPage() {
       });
       const data = await res.json().catch(() => null);
       if (!res.ok) throw new Error(data?.message || `HTTP ${res.status}`);
-      setError("✅ Bekräftelsen är skickad.");
+      setError(""); setSuccess("✅ Bekräftelsen är skickad.");
     } catch (e) {
-      setError(`Kunde inte skicka bekräftelsen: ${e instanceof Error ? e.message : "okänt fel"}`);
+      setSuccess(""); setError(`Kunde inte skicka bekräftelsen: ${e instanceof Error ? e.message : "okänt fel"}`);
     } finally {
       setActingId(null);
     }
@@ -236,6 +237,11 @@ export default function MovingPage() {
         {error && (
           <div className="mb-4 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
             {error}
+          </div>
+        )}
+        {success && (
+          <div className="mb-4 rounded-xl border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-700">
+            {success}
           </div>
         )}
 
