@@ -77,7 +77,7 @@ type CleaningBooking = {
   priceDetails?: PriceDetails;
   status: "pending" | "confirmed" | "cancelled";
   apartmentKeys?: string;
-  cleanType?: "typical" | "inspection";
+  cleanType?: "Typisk" | "inspection";
   createdAt: string;
   updatedAt: string;
 };
@@ -182,6 +182,7 @@ export default function CleaningDetailPage({
 
   const [booking, setBooking] = useState<CleaningBooking | null>(null);
   const [loading, setLoading] = useState(true);
+  const [showPnr, setShowPnr] = useState(false);
   const [acting, setActing] = useState<"send" | "delete" | null>(null);
   const [error, setError] = useState<string>("");
 
@@ -503,7 +504,7 @@ export default function CleaningDetailPage({
           </div>
           <div>
             <p className="text-xs text-muted-foreground">Personnummer</p>
-            <p className="font-medium">{booking.personalNumber || "—"}</p>
+            <p className="font-medium">{booking.personalNumber ? (showPnr ? booking.personalNumber : `••••••-${String(booking.personalNumber).slice(-4)}`) : "—"} {booking.personalNumber && (<button type="button" className="ml-2 text-sm underline" onClick={() => setShowPnr((v) => !v)}>{showPnr ? "Dölj" : "Visa"}</button>)}</p>
           </div>
           <div>
             <p className="text-xs text-muted-foreground">Nycklar</p>
