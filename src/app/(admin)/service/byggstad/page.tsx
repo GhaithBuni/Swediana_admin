@@ -33,7 +33,6 @@ import {
   AlertDialogCancel,
   AlertDialogAction,
 } from "@/components/ui/alert-dialog";
-import { Badge } from "@/components/ui/badge";
 import { Loader2, Trash2, MailCheck, Eye } from "lucide-react";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL!;
@@ -139,15 +138,9 @@ export default function ByggPage() {
     });
 
   function StatusBadge({ status }: { status?: ByggBooking["status"] }) {
-    if (!status) return <span>—</span>;
-    const variant =
-      status === "confirmed"
-        ? "default"
-        : status === "cancelled"
-        ? "destructive"
-        : "secondary";
     const label = status === "confirmed" ? "Bekräftad" : status === "cancelled" ? "Avbokad" : "Väntar";
-    return <Badge variant={variant}>{label}</Badge>;
+    const tone = status === "confirmed" ? "status-pill--confirmed" : status === "cancelled" ? "status-pill--cancelled" : "status-pill--pending";
+    return <span className={`status-pill ${tone}`}>{label}</span>;
   }
 
   async function onDelete(id: string) {
@@ -205,41 +198,41 @@ export default function ByggPage() {
   }
 
   return (
-    <Card>
-      <CardHeader className="flex items-center justify-between gap-2">
+    <Card className="admin-card rounded-2xl shadow-none">
+      <CardHeader className="flex flex-row items-center justify-between gap-2">
         <div>
           <CardTitle>Byggstäd – Bokningar</CardTitle>
           <CardDescription>
             Översikt med bokningsnummer, namn, datum och status.
           </CardDescription>
         </div>
-        <Badge variant="secondary">{total} st</Badge>
+        <span className="status-pill status-pill--neutral">{total} st</span>
       </CardHeader>
 
       <CardContent>
         <div className="mb-4 flex flex-col gap-2 sm:flex-row">
-          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Sök namn eller bokningsnr…" className="h-10 flex-1 rounded-md border px-3 text-sm" />
-          <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="h-10 rounded-md border px-2 text-sm">
+          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Sök namn eller bokningsnr…" className="admin-input flex-1" />
+          <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="admin-input">
             <option value="all">Alla statusar</option><option value="pending">Väntar</option><option value="confirmed">Bekräftad</option><option value="cancelled">Avbokad</option>
           </select>
-          <select value={sort} onChange={(e) => setSort(e.target.value)} className="h-10 rounded-md border px-2 text-sm">
+          <select value={sort} onChange={(e) => setSort(e.target.value)} className="admin-input">
             <option value="upcoming">Kommande först</option><option value="newest">Nyast först</option>
           </select>
         </div>
         {error && (
-          <div className="mb-4 text-sm rounded-md border border-red-200 bg-red-50 px-3 py-2 text-red-700">
+          <div className="mb-4 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
             {error}
           </div>
         )}
 
         {visible.length === 0 ? (
-          <div className="text-muted-foreground">Inga bokningar matchar.</div>
+          <div className="empty-state"><p className="font-medium text-[#0b2239]">Inga bokningar matchar</p><p className="text-sm">Prova en annan sökning eller status.</p></div>
         ) : (
                     <>
           <div className="space-y-3 sm:hidden">
             {visible.map((b) => (
-              <div key={b._id} className="rounded-xl border p-3">
-                <div className="flex items-center justify-between gap-2"><span className="font-medium">#{displayNumber(b)}</span><StatusBadge status={b.status} /></div>
+              <div key={b._id} className="admin-card p-4">
+                <div className="flex items-center justify-between gap-2"><span className="font-semibold text-[#0b2239]">#{displayNumber(b)}</span><StatusBadge status={b.status} /></div>
                 <div className="mt-1 text-sm">{displayName(b)}</div>
                 <div className="text-sm text-muted-foreground">{formatWhen(b)}</div>
                 <div className="mt-3 flex gap-2">
@@ -249,7 +242,7 @@ export default function ByggPage() {
               </div>
             ))}
           </div>
-<div className="hidden overflow-x-auto rounded-xl border sm:block">
+<div className="hidden overflow-x-auto rounded-2xl border border-[#d9e6e5] sm:block">
             <Table>
               <TableHeader>
                 <TableRow>
@@ -257,7 +250,7 @@ export default function ByggPage() {
                   <TableHead>Namn</TableHead>
                   <TableHead>Datum</TableHead>
                   <TableHead>Status</TableHead>
-                  <TableHead className="sticky right-0 bg-background text-right">Åtgärder</TableHead>
+                  <TableHead className="sticky right-0 bg-[#f0f7f7] text-right">Åtgärder</TableHead>
                 </TableRow>
               </TableHeader>
 
@@ -277,7 +270,7 @@ export default function ByggPage() {
                         <StatusBadge status={b.status} />
                       </TableCell>
 
-                      <TableCell className="sticky right-0 bg-background text-right space-x-2 whitespace-nowrap">
+                      <TableCell className="sticky right-0 bg-white text-right space-x-2 whitespace-nowrap">
                         <Button
                           variant="outline"
                           size="sm"
