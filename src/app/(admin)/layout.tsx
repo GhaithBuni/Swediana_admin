@@ -38,19 +38,23 @@ import {
   AccordionContent,
 } from "@/components/ui/accordion";
 
-const TOP_NAV = [
-  { href: "/dashboard", label: "Översikt" },
-  { href: "/register", label: "Registrera" },
-  { href: "/discount", label: "Rabatter" },
-];
+const TOP_NAV = [{ href: "/dashboard", label: "Översikt" }];
 
-const SERVICE_LINKS = [
+const BOOKING_LINKS = [
   { href: "/service/flyttstad", label: "Flyttstäd" },
   { href: "/service/flytthjalp", label: "Flytt" },
   { href: "/service/byggstad", label: "Byggstäd" },
+];
+
+const REQUEST_LINKS = [
   { href: "/service/contact", label: "Kontaktformulär" },
   { href: "/service/foretagstad", label: "Företagsstäd" },
   { href: "/service/phone", label: "Telefonnummer" },
+];
+
+const ADMIN_LINKS = [
+  { href: "/discount", label: "Rabatter" },
+  { href: "/register", label: "Admin-konton" },
 ];
 
 const CALENDAR_LINKS = [
@@ -106,7 +110,7 @@ export default function AdminLayout({
                 priority
               />
               <span className="text-base font-semibold tracking-tight">
-                Admin Dashboard
+                Swediana admin
               </span>
             </Link>
 
@@ -130,11 +134,11 @@ export default function AdminLayout({
                 <NavigationMenuList>
                   <NavigationMenuItem>
                     <NavigationMenuTrigger className="rounded-xl">
-                      Tjänster
+                      Bokningar
                     </NavigationMenuTrigger>
                     <NavigationMenuContent className="p-2">
                       <div className="grid min-w-[260px] gap-1 p-1">
-                        {SERVICE_LINKS.map((l) => (
+                        {BOOKING_LINKS.map((l) => (
                           <NavMenuRow
                             key={l.href}
                             href={l.href}
@@ -145,6 +149,19 @@ export default function AdminLayout({
                         ))}
                       </div>
                     </NavigationMenuContent>
+                  </NavigationMenuItem>
+
+                  <NavigationMenuItem>
+                    <NavigationMenuTrigger className="rounded-xl">Förfrågningar</NavigationMenuTrigger>
+                    <NavigationMenuContent className="p-2"><div className="grid min-w-[260px] gap-1 p-1">
+                      {REQUEST_LINKS.map((l) => (<NavMenuRow key={l.href} href={l.href} active={isActive(l.href)}>{l.label}</NavMenuRow>))}
+                    </div></NavigationMenuContent>
+                  </NavigationMenuItem>
+                  <NavigationMenuItem>
+                    <NavigationMenuTrigger className="rounded-xl">Admin</NavigationMenuTrigger>
+                    <NavigationMenuContent className="p-2"><div className="grid min-w-[260px] gap-1 p-1">
+                      {ADMIN_LINKS.map((l) => (<NavMenuRow key={l.href} href={l.href} active={isActive(l.href)}>{l.label}</NavMenuRow>))}
+                    </div></NavigationMenuContent>
                   </NavigationMenuItem>
 
                   {/* Calendar menu */}
@@ -215,7 +232,7 @@ export default function AdminLayout({
                         alt="Logo"
                         className="rounded"
                       />
-                      Admin Dashboard
+                      Swediana admin
                     </SheetTitle>
                   </SheetHeader>
 
@@ -244,12 +261,12 @@ export default function AdminLayout({
                         <AccordionTrigger className="px-2 rounded-lg hover:no-underline">
                           <span className="flex items-center gap-2">
                             <ChevronDown className="h-4 w-4" />
-                            Tjänster
+                            Bokningar
                           </span>
                         </AccordionTrigger>
                         <AccordionContent>
                           <div className="space-y-1 px-2">
-                            {SERVICE_LINKS.map((l) => (
+                            {BOOKING_LINKS.map((l) => (
                               <Button
                                 key={l.href}
                                 asChild
@@ -269,6 +286,18 @@ export default function AdminLayout({
                         </AccordionContent>
                       </AccordionItem>
 
+                                            <AccordionItem value="requests" className="border-none">
+                        <AccordionTrigger className="px-2 rounded-lg hover:no-underline"><span className="flex items-center gap-2"><ChevronDown className="h-4 w-4" />Förfrågningar</span></AccordionTrigger>
+                        <AccordionContent><div className="space-y-1 px-2">
+                          {REQUEST_LINKS.map((l) => (<Button key={l.href} asChild variant={isActive(l.href) ? "secondary" : "ghost"} className="w-full justify-start" onClick={() => { setMobileOpen(false); router.push(l.href); }}><Link href={l.href}>{l.label}</Link></Button>))}
+                        </div></AccordionContent>
+                      </AccordionItem>
+                      <AccordionItem value="admin" className="border-none">
+                        <AccordionTrigger className="px-2 rounded-lg hover:no-underline"><span className="flex items-center gap-2"><ChevronDown className="h-4 w-4" />Admin</span></AccordionTrigger>
+                        <AccordionContent><div className="space-y-1 px-2">
+                          {ADMIN_LINKS.map((l) => (<Button key={l.href} asChild variant={isActive(l.href) ? "secondary" : "ghost"} className="w-full justify-start" onClick={() => { setMobileOpen(false); router.push(l.href); }}><Link href={l.href}>{l.label}</Link></Button>))}
+                        </div></AccordionContent>
+                      </AccordionItem>
                       <AccordionItem value="calendar" className="border-none">
                         <AccordionTrigger className="px-2 rounded-lg hover:no-underline">
                           <span className="flex items-center gap-2">
