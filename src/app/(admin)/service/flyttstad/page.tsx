@@ -175,6 +175,8 @@ export default function CleaningPage() {
       const data = await res.json().catch(() => null);
       if (!res.ok) throw new Error(data?.message || `HTTP ${res.status}`);
       setError(""); setSuccess("✅ Bekräftelsen är skickad.");
+      // Status flips Väntar -> Bekräftad automatically once confirmation is sent
+      setBookings((prev) => prev.map((b) => b._id === id ? { ...b, status: (data?.status ?? (b.status === "cancelled" ? "cancelled" : "confirmed")) as typeof b.status } : b));
     } catch (e) {
       setSuccess(""); setError(`Kunde inte skicka bekräftelsen: ${e instanceof Error ? e.message : "okänt fel"}`);
     } finally {
