@@ -171,9 +171,11 @@ export default function ByggPage() {
           ...(token ? { Authorization: `Bearer ${token}` } : {}),
         },
       });
-      if (!res.ok) throw new Error(await res.text());
-    } catch {
-      setError("Kunde inte skicka bekräftelsen.");
+      const data = await res.json().catch(() => null);
+      if (!res.ok) throw new Error(data?.message || `HTTP ${res.status}`);
+      setError("✅ Bekräftelsen är skickad.");
+    } catch (e) {
+      setError(`Kunde inte skicka bekräftelsen: ${e instanceof Error ? e.message : "okänt fel"}`);
     } finally {
       setActingId(null);
     }
